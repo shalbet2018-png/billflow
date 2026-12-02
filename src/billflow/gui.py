@@ -885,9 +885,14 @@ def set_window_icon(root):
 
 
 def main():
+    """Opens the calm one-page screen; the original neon screen is kept for anyone who sets "screen": "classic"."""
     root = tk.Tk()
     set_window_icon(root)
-    App(root)
+    if load_settings().get("screen") == "classic":
+        App(root)
+    else:
+        from .home_gui import Home
+        Home(root)
     root.mainloop()
     return 0
 

@@ -76,7 +76,8 @@ def _state_path(cfg):
 
 def _load_state(cfg):
     p = _state_path(cfg)
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"last_seq": {}, "done": {}}
+    # utf-8-sig: still readable after being saved by Notepad or PowerShell (which may add a BOM)
+    return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {"last_seq": {}, "done": {}}
 
 
 def _issue_date(period):
@@ -171,13 +172,17 @@ def plan(cfg, period, only=None, force=False):
     return results
 
 
-def commit(cfg, period, results):
-    """Writes the files for every OK result and records the invoice numbers used."""
+def commit(cfg, period, results, progress=None):
+    """Writes the files for every OK result and records the invoice numbers used.
+    progress(done, total, result) is called before each client, so a screen can show how far it has got."""
     ctx = Context(cfg, period)
     state = _load_state(cfg)
+    todo = [r for r in results if r.status == "OK"]
     for res in results:
         if res.status != "OK":
             continue
+        if progress:
+            progress(todo.index(res), len(todo), res)
         try:
             ctx.files = []
             for out in cfg["outputs"]:
@@ -206,6 +211,7 @@ def commit(cfg, period, results):
                         f"{sum(p.amount for p in inv.payments):.2f}" if inv and inv.payments else "",
                         f"{inv.balance:.2f}" if inv and inv.balance is not None else "",
                         "yes" if inv and inv.notice_due else ""])
-    from .report import write_workbook
+    from .report import collect_pdfs, write_workbook
     write_workbook(summary.with_suffix(".xlsx"), cfg, period, results)
+    collect_pdfs(summary.parent / "Invoices to send", results)
     return summary
