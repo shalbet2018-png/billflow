@@ -40,6 +40,27 @@ def totals_line(results, currency=""):
     return " | ".join(parts)
 
 
+def collect_pdfs(folder, results):
+    """Copies every PDF made in this run into one folder (each client's files keep their own names), so the
+    month's invoices, statements and notices can be printed or emailed from one place. Nothing else is touched."""
+    import shutil
+    from pathlib import Path
+    pdfs = [Path(f) for r in results if r.status == "OK" for f in r.files if str(f).lower().endswith(".pdf")]
+    if not pdfs:
+        return None
+    folder.mkdir(parents=True, exist_ok=True)
+    used = set()
+    for p in pdfs:
+        if not p.exists():
+            continue
+        target = folder / p.name
+        if target.name.lower() in used:                       # two clients with the same file name
+            target = folder / f"{p.stem} ({p.parent.name}){p.suffix}"
+        used.add(target.name.lower())
+        shutil.copy2(p, target)
+    return folder
+
+
 def write_workbook(path, cfg, period, results):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side

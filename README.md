@@ -86,13 +86,23 @@ outputs:
 - A client with a missing/invalid address or a failed send is reported and skipped; the others continue.
 ## Desktop screen
 
-Start menu / desktop shortcut **BILLFLOW** (or `billflow gui`) opens the main screen, numbered in the order it is used:
-**1** choose your business setup (remembered; **New setup**, **Change my setup** or **Try with sample data**), **2** choose the
-month from a list, **3 Check invoices**, **4 Create invoices** (enabled only after a check of that setup and month) and confirm.
-Every problem is shown in plain words with a *What to do* line and a link to open the file concerned; a bar at the bottom
-always says what to do next. **Enter licence key** installs a key without the command line. **Tron look / Neon look**
-switches between two cyberpunk styles: the original Neon (magenta/cyan) and Tron (black, glowing cyan grid, orange accents); both keep the binary conveyor belt running behind the whole page (remembered). The screen never sends emails or pushes
-to online systems - use the command line with `--send-emails` / `--push` for that.
+Start menu / desktop shortcut **BILLFLOW** (or `billflow gui`) opens one calm, resizable page. It opens on the business
+used last time and on the next month that still needs billing (shown as *Not billed yet* / *Already billed*), then three steps:
+
+1. **Meter readings** - **Type readings** lists every unit with last month's reading filled in; the units used and the
+   amount appear as each reading is typed (Enter moves to the next). A reading lower than last month's, or not a number,
+   turns red and is never saved. Units marked `service_only` and houses with no electricity meter need nothing typed.
+   It saves the month's readings file named as in the setup, so nothing else changes.
+2. **Payments received** - **Type payments**: pick the unit (by number or part of the name), date, reference, amount.
+   Each line is checked as it is typed (date inside the month, no duplicate reference + amount).
+3. **Bill the month** - **Check** lists every tenant, problems first in red; clicking one says what to do, and
+   double-clicking a reading problem opens the readings at that tenant. **Create invoices** asks once and shows a
+   progress bar. Afterwards: **Open invoices to send** (every PDF made this month, in one `Invoices to send` folder next to
+   the summary), **Open month summary** and **Print invoices**.
+
+Clicking the licence text (top right) enters a licence key. The screen never sends emails or pushes to online systems -
+use the command line with `--send-emails` / `--push` for that. The original neon screen is still there for anyone who
+sets `"screen": "classic"` in `%APPDATA%\billflow\gui.json`.
 
 ## Setup wizard
 
